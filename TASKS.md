@@ -7,5 +7,6 @@
 - [x] Capture English and Russian screenshots and original demo. Build and test Windows installer in a temporary directory.
 - [x] Prepare repository policies, usage guide, templates and Actions packaging workflow.
 - [x] Review official program and prepare a private draft outside tracked sources.
-- [ ] Verify hosted CI after approved publication. Owner authorized publication. Verify GitHub sign-in before push.
+- [x] Publish source, tag and release assets with owner approval. Verify all four asset hashes on GitHub.
+- [ ] Confirm hosted tests, builds and installer upload on GitHub Actions.
 - [ ] Reassess program fit with evidence of public use and maintenance before submitting.
