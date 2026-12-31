@@ -8,5 +8,5 @@
 - [x] Prepare repository policies, usage guide, templates and Actions packaging workflow.
 - [x] Review official program and prepare a private draft outside tracked sources.
 - [x] Publish source, tag and release assets with owner approval. Verify all four asset hashes on GitHub.
-- [ ] Confirm hosted tests, builds and installer upload on GitHub Actions.
+- [x] [Hosted checks](https://github.com/Len1n01/AutoVideo-Studio/actions/runs/52977111036) passed on Ubuntu and Windows. Tested the downloaded installer in a temporary folder.
 - [ ] Reassess program fit with evidence of public use and maintenance before submitting.
