@@ -4,7 +4,7 @@
 
 Install Node.js 24 with npm and an FFmpeg distribution that includes libx264. Open a fresh terminal and verify node --version, npm --version and ffmpeg -version. Use an up-to-date Chrome or Edge.
 
-Build the unsigned installer from the repository root in PowerShell with `./windows/build.ps1` (requires the .NET Framework 4.x compiler). Run release/AutoVideo-Studio-0.1.0-Setup.exe and confirm with Y. It extracts project sources to %LOCALAPPDATA%/AutoVideo-Studio/0.1.0, runs npm ci and npm run build and creates a desktop shortcut. The first install downloads npm packages. Existing installation directories are never overwritten. For a clean build check, --test installs to a unique temporary directory and skips the shortcut.
+Build the unsigned installer from the repository root in PowerShell with `./windows/build.ps1` (requires the .NET Framework 4.x compiler). Run release/AutoVideo-Studio-0.2.0-Setup.exe and confirm with Y. It extracts project sources to %LOCALAPPDATA%/AutoVideo-Studio/0.2.0, runs npm ci and npm run build and creates a desktop shortcut. The first install downloads npm packages. Existing installation directories are never overwritten. For a clean build check, --test installs to a unique temporary directory and skips the shortcut.
 
 Start-Studio.cmd opens the browser and runs the service. Close the terminal to stop. To uninstall, stop the service, remove the versioned application folder and shortcut after checking for personal files. Keep Node and FFmpeg if used elsewhere.
 

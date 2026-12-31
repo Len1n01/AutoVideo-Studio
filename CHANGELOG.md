@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 Autosave in the browser, including media. Save, open and start projects with portable .avstudio files. The interface language is remembered. Starting on a busy port now shows an error.
 

@@ -42,7 +42,7 @@ ffmpeg -version
 
 ### Windows installer
 
-Download `AutoVideo-Studio-0.1.0-Setup.exe` from the [latest release](https://github.com/Len1n01/AutoVideo-Studio/releases/latest), run it and confirm with `Y`. It downloads the npm packages, builds the app and creates a desktop shortcut. Node.js and FFmpeg must already be installed.
+Download `AutoVideo-Studio-0.2.0-Setup.exe` from the [latest release](https://github.com/Len1n01/AutoVideo-Studio/releases/latest), run it and confirm with `Y`. It downloads the npm packages, builds the app and creates a desktop shortcut. Node.js and FFmpeg must already be installed.
 
 The installer is not code-signed, so Windows may show a warning. You can compare the file with `SHA256SUMS.txt` in the release, or install from source instead.
 
@@ -78,7 +78,6 @@ You can also import scenes as JSON:
 This is an early version for short videos.
 
 - The browser keeps one project at a time, and clearing site data removes it. Save important projects to a file.
-- Saved projects are newer than the 0.1.0 release. Until the next release, install from source to get them.
 - Voiceover timing is approximate. There is no speech recognition or word-level alignment.
 - Sound from inserted video clips is muted.
 - Output is landscape 16:9 only, with one built-in theme.
