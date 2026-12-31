@@ -5,6 +5,7 @@ export type Scene = {
   start: number;
   length: number;
   media?: HTMLImageElement | HTMLVideoElement;
+  file?: File;
   motion?: string;
 };
 export type Project = {

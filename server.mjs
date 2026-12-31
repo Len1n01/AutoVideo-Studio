@@ -168,7 +168,15 @@ app.use((err, req, res, next) => {
   console.error(err.message);
   res.sendStatus(500);
 });
-app.listen(port, "127.0.0.1", () => {
+app.listen(port, "127.0.0.1", (err) => {
+  if (err) {
+    console.error(
+      err.code === "EADDRINUSE"
+        ? "Port " + port + " is busy. Close the other AutoVideo Studio first."
+        : err.message,
+    );
+    process.exit(1);
+  }
   console.log(url);
   if (process.env.STUDIO_OPEN === "1" && process.platform === "win32")
     spawn("explorer.exe", [url]);

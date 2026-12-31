@@ -16,9 +16,14 @@ import {
   Languages,
   SlidersHorizontal,
   MonitorPlay,
+  FilePlus,
+  FolderOpen,
+  Save,
 } from "lucide-react";
 import { parse, plan, fps } from "./timing.mjs";
 import { colors, draw, encode, seek, type Project, type Scene } from "./render";
+import { pack, unpack } from "./project.mjs";
+import { restore, store, type Saved } from "./store";
 import "./style.css";
 const sample = "Beyond Earth\nSilent worlds\nDistant stars\nNew horizons";
 function Preview({ project }: { project: Project }) {
@@ -57,8 +62,14 @@ function loadMedia(file: File) {
     el.src = URL.createObjectURL(file);
   });
 }
+// Stable ids let autosave skip media it has already stored.
+const ids = new WeakMap<File, string>();
+function idOf(file: File) {
+  if (!ids.has(file)) ids.set(file, crypto.randomUUID());
+  return ids.get(file)!;
+}
 function App() {
-  const [ru, language] = useState(false),
+  const [ru, language] = useState(localStorage.getItem("lang") === "ru"),
     t = (a: string, b: string) => (ru ? b : a);
   const [raw, script] = useState(sample),
     [step, size] = useState(4);
@@ -77,6 +88,8 @@ function App() {
     [busy, status] = useState(""),
     [error, report] = useState("");
   const [frame, position] = useState(0);
+  const [ready, begin] = useState(false),
+    [saved, mark] = useState("");
   const player = useRef<PlayerRef>(null);
   const project = React.useMemo(
     () => ({ scenes: list, voice: voice?.url, subs, fade }),
@@ -91,6 +104,121 @@ function App() {
     p.addEventListener("frameupdate", update);
     return () => p.removeEventListener("frameupdate", update);
   }, []);
+  function snapshot() {
+    const files = new Map<string, File>();
+    const add = (f: File) => {
+      files.set(idOf(f), f);
+      return idOf(f);
+    };
+    const data: Saved = {
+      raw,
+      step,
+      height,
+      subs,
+      fade,
+      gpu,
+      scenes: list.map((s) => ({
+        text: s.text,
+        start: s.start,
+        length: s.length,
+        motion: s.motion,
+        file: s.file && add(s.file),
+      })),
+      voice: voice && {
+        file: add(voice.file),
+        duration: voice.duration,
+        weights: voice.weights,
+      },
+    };
+    return { data, files };
+  }
+  async function load({
+    project: p,
+    files,
+  }: {
+    project: Saved;
+    files: Map<string, File>;
+  }) {
+    for (const [id, f] of files) ids.set(f, id);
+    const failed: string[] = [];
+    const scenes = await Promise.all(
+      p.scenes.map(async ({ file: id, ...s }): Promise<Scene> => {
+        const file = id === undefined ? undefined : files.get(id)!;
+        if (!file) return s;
+        try {
+          return { ...s, file, media: await loadMedia(file) };
+        } catch {
+          failed.push(file.name);
+          return s;
+        }
+      }),
+    );
+    const sound = p.voice && files.get(p.voice.file)!;
+    player.current?.pause();
+    script(p.raw);
+    size(p.step);
+    resolution(p.height);
+    captions(p.subs);
+    transition(p.fade);
+    hardware(p.gpu);
+    set(scenes);
+    audio(
+      p.voice &&
+        sound && {
+          file: sound,
+          url: URL.createObjectURL(sound),
+          duration: p.voice.duration,
+          weights: p.voice.weights,
+        },
+    );
+    select(0);
+    player.current?.seekTo(0);
+    position(0);
+    if (failed.length)
+      report(t("Could not load: ", "Не загрузилось: ") + failed.join(", "));
+  }
+  useEffect(() => {
+    document.documentElement.lang = ru ? "ru" : "en";
+    localStorage.setItem("lang", ru ? "ru" : "en");
+  }, [ru]);
+  useEffect(() => {
+    restore()
+      .then((p) => p && load(p))
+      .catch((e) => report(String(e)))
+      .finally(() => begin(true));
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    let waiting = true,
+      live = true;
+    mark("…");
+    const save = () => {
+      if (!waiting) return;
+      waiting = false;
+      const { data, files } = snapshot();
+      store(data, files).then(
+        () => live && mark("ok"),
+        (e) => {
+          console.warn(e);
+          if (live) mark("failed");
+        },
+      );
+    };
+    const timer = setTimeout(save, 300);
+    addEventListener("pagehide", save);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      removeEventListener("pagehide", save);
+    };
+  }, [ready, raw, step, list, voice, subs, fade, gpu, height]);
+  const replace = () =>
+    confirm(
+      t(
+        "Replace the current project? Save it to a file first if you need it.",
+        "Заменить текущий проект? Если он нужен, сначала сохраните его в файл.",
+      ),
+    );
   function run(fn: () => unknown) {
     report("");
     Promise.resolve()
@@ -150,20 +278,63 @@ function App() {
     );
   }
   return (
-    <fieldset disabled={!!busy}>
+    <fieldset disabled={!ready || !!busy}>
       <header>
         <Aperture className="logo" size={32} />
         <strong>
           AutoVideo <em>Studio</em>
         </strong>
         <span className="chip">LOCAL</span>
+        <small role="status">
+          {saved === "ok"
+            ? t("Saved in this browser", "Сохранено в браузере")
+            : saved === "failed"
+              ? t(
+                  "Autosave failed. Save to a file",
+                  "Автосохранение не сработало. Сохраните в файл",
+                )
+              : ""}
+        </small>
         <button
           className="ml-auto"
-          onClick={() => {
-            language(!ru);
-            document.documentElement.lang = ru ? "en" : "ru";
-          }}
+          onClick={() =>
+            run(() => {
+              if (!replace()) return;
+              rebuild(4, 0, sample);
+              set(plan(sample, 4));
+              script(sample);
+              audio(undefined);
+            })
+          }
         >
+          <FilePlus size={16} />
+          {t("New", "Новый")}
+        </button>
+        {input(
+          ".avstudio",
+          <FolderOpen size={16} />,
+          t("Open", "Открыть"),
+          async (f) => {
+            const p = await unpack(f);
+            if (replace()) await load(p);
+          },
+        )}
+        <button
+          onClick={() =>
+            run(() => {
+              const { data, files } = snapshot();
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(pack(data, files));
+              a.download = "AutoVideo-project.avstudio";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            })
+          }
+        >
+          <Save size={16} />
+          {t("Save", "Сохранить")}
+        </button>
+        <button onClick={() => language(!ru)}>
           <Languages size={16} />
           {ru ? "EN" : "RU"}
         </button>
@@ -313,10 +484,10 @@ function App() {
             "image/png,image/jpeg,image/webp,video/mp4,video/webm",
             <ImagePlus />,
             t("Image or video", "Фото или видео"),
-            async (f) => edit({ media: await loadMedia(f) }),
+            async (f) => edit({ media: await loadMedia(f), file: f }),
           )}
           {current.media && (
-            <button onClick={() => edit({ media: undefined })}>
+            <button onClick={() => edit({ media: undefined, file: undefined })}>
               {t("Reset visual", "Сбросить фон")}
             </button>
           )}

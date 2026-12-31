@@ -25,4 +25,10 @@ Build the timeline before editing individual scenes. Changing duration, importin
 
 ## Export and troubleshooting
 
-Use 720p for a quick pass, 1080p for general use or 3840 × 2160 for 4K. Export renders every frame, so real time playback speed is unrelated to encoding speed. Allow downloads and keep the tab active. If a GPU driver fails mid-export, uncheck GPU and retry. If an upload fails, check file size, format, available disk space and the local terminal. One export runs at a time. Abandoned jobs expire after two minutes of inactivity. Use the numeric loopback URL, not localhost. No project file is saved. Keep original media and scripts separately.
+Use 720p for a quick pass, 1080p for general use or 3840 × 2160 for 4K. Export renders every frame, so real time playback speed is unrelated to encoding speed. Allow downloads and keep the tab active. If a GPU driver fails mid-export, uncheck GPU and retry. If an upload fails, check file size, format, available disk space and the local terminal. One export runs at a time. Abandoned jobs expire after two minutes of inactivity. Use the numeric loopback URL, not localhost.
+
+## Saving projects
+
+Edits, images, clips and the voiceover are autosaved in the current browser profile, and the header shows when this is done. The browser holds one project. If two tabs are open, the last edit wins. Clearing site data, a private window or a different PORT value starts without the saved project. If autosave fails, for example because the disk is full, the header says so and you can still save to a file.
+
+**Save** downloads an .avstudio file with the edits and full copies of all media, so its size is close to the total size of the media. **Open** checks the file before replacing the current project. **New** clears the project and its stored media.

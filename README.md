@@ -20,6 +20,7 @@ Turn a script and a recorded voiceover into a captioned MP4, in your browser, on
 - **Camera moves.** Slow zoom, pan or static, chosen per scene.
 - **Burned-in captions** and fades through black, each with one checkbox.
 - **MP4 export** in 720p, 1080p or 4K at 30 fps. NVIDIA, Intel and AMD encoders are tried first, with a CPU fallback.
+- **Saved projects.** Edits and media are autosaved in your browser. Save a project to one `.avstudio` file to back it up or move it to another computer.
 - **English and Russian interface.**
 
 ![The editor: script on the left, preview in the middle, scene settings on the right, timeline below](docs/editor.png)
@@ -64,6 +65,7 @@ Open <http://127.0.0.1:4317>. Use this exact address, because `localhost` is rej
 3. Optional: add your voiceover under **Voiceover**, then check that the text matches the speech.
 4. Click a scene to edit its text, add an image or clip, and choose a camera move.
 5. Choose a resolution and click **Export MP4**. Keep the tab open until the download finishes.
+6. Click **Save** to keep the whole project, with its media, in one file. **Open** loads it again.
 
 You can also import scenes as JSON:
 
@@ -73,14 +75,15 @@ You can also import scenes as JSON:
 
 ## Current limits
 
-Version 0.1.0 is an early release for short videos.
+This is an early version for short videos.
 
-- **Projects are not saved.** Reloading the page clears your edits, so keep your script and media files.
+- The browser keeps one project at a time, and clearing site data removes it. Save important projects to a file.
+- Saved projects are newer than the 0.1.0 release. Until the next release, install from source to get them.
 - Voiceover timing is approximate. There is no speech recognition or word-level alignment.
 - Sound from inserted video clips is muted.
 - Output is landscape 16:9 only, with one built-in theme.
 
-Saved projects and SRT export are on the [roadmap](ROADMAP.md).
+SRT export is on the [roadmap](ROADMAP.md).
 
 ## Troubleshooting
 

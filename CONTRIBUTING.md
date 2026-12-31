@@ -10,6 +10,7 @@ ffmpeg -y -v error -f lavfi -i sine=frequency=440:duration=1.3 release/test.wav
 ffmpeg -y -v error -i release/test.wav release/test.mp3
 ffmpeg -y -v error -f lavfi -i testsrc2=size=640x360:duration=1 release/test.mp4
 node tests/browser.mjs --demo --smoke
+node tests/projects.mjs
 ```
 
 Open a focused PR with steps to reproduce, checks performed and screenshots for UI changes. Use only redistributable examples and omit personal paths, credentials and private recordings. Contributions are under the repository MIT license.

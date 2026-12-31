@@ -10,11 +10,11 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") console.error(m.text());
   });
-  await p.goto("http://127.0.0.1:4317");
+  await p.goto(process.env.STUDIO_URL || "http://127.0.0.1:4317");
   await p.locator("canvas").waitFor();
   await p.waitForTimeout(800);
   await p.screenshot({ path: "docs/editor.png", fullPage: true });
-  const inputs = p.locator("input[type=file]");
+  const inputs = p.locator("main input[type=file]");
   const exportVideo = async (h, name) => {
     await p.locator("header select").selectOption(String(h));
     const download = p.waitForEvent("download", { timeout: 180000 });
@@ -49,15 +49,13 @@ try {
   };
   if (process.argv.includes("--demo")) await exportVideo(720, "docs/demo.mp4");
   await p.getByText("RU", { exact: true }).click();
-  await inputs
-    .nth(0)
-    .setInputFiles({
-      name: "test.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(
-        '["За пределами Земли","Безмолвные миры","Далёкие звёзды","Новые горизонты"]',
-      ),
-    });
+  await inputs.nth(0).setInputFiles({
+    name: "test.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      '["За пределами Земли","Безмолвные миры","Далёкие звёзды","Новые горизонты"]',
+    ),
+  });
   await p.waitForTimeout(500);
   await p.screenshot({ path: "docs/editor-ru.png", fullPage: true });
   if (process.argv.includes("--smoke")) {
